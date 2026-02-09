@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ad-Free Volleyball Scoreboard</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-color: #1e1e1e;
+            --text-color: #ffffff;
+            --accent-color: #4CAF50;
+            --danger-color: #f44336;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            touch-action: manipulation; /* Prevents double-tap zoom */
+        }
+
+        .container {
+            width: 95%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        /* Top Bar */
+        .sets-display {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #aaaaaa;
+        }
+        
+        .sets-score {
+            font-weight: bold;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        /* Score Area */
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .team-card {
+            background-color: var(--card-color);
+            border-radius: 15px;
+            padding: 20px 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .team-name {
+            font-size: 1.2rem;
+            background: transparent;
+            border: none;
+            color: #888;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 5rem;
+            font-weight: bold;
+            margin: 10px 0;
+            line-height: 1;
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+            user-select: none;
+        }
+        
+        .btn:active {
+            opacity: 0.7;
+        }
+
+        .btn-add {
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 2rem;
+            width: 100%;
+            padding: 20px 0;
+            margin-bottom: 10px;
+        }
+
+        .btn-sub {
+            background-color: #333;
+            color: #aaa;
+            font-size: 1.2rem;
+            width: 60%;
+            padding: 10px 0;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-control {
+            background-color: #333;
+            color: white;
+            padding: 12px 20px;
+            font-size: 1rem;
+        }
+
+        .btn-reset {
+            background-color: var(--danger-color);
+        }
+
+        /* Serving Indicator */
+        .serving-dot {
+            height: 15px;
+            width: 15px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            margin-bottom: 5px;
+            opacity: 0; /* Hidden by default */
+        }
+        .serving-dot.active {
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="sets-display">
+            SETS: <span class="sets-score" id="setsA">0</span> - <span class="sets-score" id="setsB">0</span>
+        </div>
+
+        <div class="scoreboard">
+            
+            <div class="team-card" id="cardA">
+                <div class="serving-dot" id="serveA" onclick="setServe('A')"></div>
+                <input type="text" class="team-name" value="HOME">
+                <div class="score" id="scoreA">0</div>
+                <button class="btn btn-add" onclick="addScore('A')">+</button>
+                <button class="btn btn-sub" onclick="subScore('A')">-</button>
+            </div>
+
+            <div class="team-card" id="cardB">
+                <div class="serving-dot" id="serveB" onclick="setServe('B')"></div>
+                <input type="text" class="team-name" value="GUEST">
+                <div class="score" id="scoreB">0</div>
+                <button class="btn btn-add" onclick="addScore('B')">+</button>
+                <button class="btn btn-sub" onclick="subScore('B')">-</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-control" onclick="swapSides()">⇄ Swap Sides</button>
+            <button class="btn btn-control" onclick="newSet()">New Set</button>
+            <button class="btn btn-control btn-reset" onclick="resetGame()">Reset Game</button>
+        </div>
+    </div>
+
+    <script>
+        let scoreA = 0;
+        let scoreB = 0;
+        let setsA = 0;
+        let setsB = 0;
+
+        function updateDisplay() {
+            document.getElementById('scoreA').innerText = scoreA;
+            document.getElementById('scoreB').innerText = scoreB;
+            document.getElementById('setsA').innerText = setsA;
+            document.getElementById('setsB').innerText = setsB;
+            checkSetWin();
+        }
+
+        function addScore(team) {
+            if (team === 'A') {
+                scoreA++;
+                setServe('A');
+            } else {
+                scoreB++;
+                setServe('B');
+            }
+            updateDisplay();
+        }
+
+        function subScore(team) {
+            if (team === 'A' && scoreA > 0) scoreA--;
+            if (team === 'B' && scoreB > 0) scoreB--;
+            updateDisplay();
+        }
+
+        function setServe(team) {
+            document.getElementById('serveA').classList.remove('active');
+            document.getElementById('serveB').classList.remove('active');
+            document.getElementById('serve' + team).classList.add('active');
+        }
+
+        function swapSides() {
+            // Swap Scores
+            let tempScore = scoreA;
+            scoreA = scoreB;
+            scoreB = tempScore;
+
+            // Swap Sets
+            let tempSets = setsA;
+            setsA = setsB;
+            setsB = tempSets;
+
+            // Swap Names (inputs)
+            let inputs = document.querySelectorAll('.team-name');
+            let tempName = inputs[0].value;
+            inputs[0].value = inputs[1].value;
+            inputs[1].value = tempName;
+
+            // Swap Serve indicator logic
+            let serveA = document.getElementById('serveA').classList.contains('active');
+            let serveB = document.getElementById('serveB').classList.contains('active');
+            
+            if (serveA) setServe('B');
+            else if (serveB) setServe('A');
+
+            updateDisplay();
+        }
+
+        function checkSetWin() {
+            // Standard Volleyball: 25 points (15 in 5th set), win by 2
+            // Simplistic visual cue (Red text if match point?)
+            // For now, we keep it manual to avoid interrupting flow
+        }
+
+        function newSet() {
+            if (confirm("Finish this set?")) {
+                if (scoreA > scoreB) setsA++;
+                else if (scoreB > scoreA) setsB++;
+                
+                scoreA = 0;
+                scoreB = 0;
+                updateDisplay();
+            }
+        }
+
+        function resetGame() {
+            if (confirm("Start a brand new game? All scores will be lost.")) {
+                scoreA = 0;
+                scoreB = 0;
+                setsA = 0;
+                setsB = 0;
+                updateDisplay();
+            }
+        }
+    </script>
+</body>
+</html>
